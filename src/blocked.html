@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Blocked by OnlyTab</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f4f4f5;
+            --fg: #18181b;
+            --muted: #71717a;
+            --card-bg: #ffffff;
+            --card-border: #e4e4e7;
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                color-scheme: dark;
+                --bg: #101013;
+                --fg: #e4e4e7;
+                --muted: #a1a1aa;
+                --card-bg: #1c1c21;
+                --card-border: #3f3f46;
+                --danger: #f87171;
+                --danger-bg: rgba(248, 113, 113, 0.14);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--fg);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 28px;
+        }
+
+        .icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--danger-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .icon-wrap svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--danger);
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin: 0 0 8px 0;
+        }
+
+        #message {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--fg);
+            margin: 0;
+        }
+
+        .details {
+            margin: 20px 0 0;
+            padding-top: 16px;
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            font-size: 13px;
+        }
+
+        .detail-row dt {
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .detail-row dd {
+            margin: 0;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-all;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></svg>
+        </div>
+        <h1>Blocked by OnlyTab</h1>
+        <p id="message">This page was blocked.</p>
+        <dl class="details">
+            <div class="detail-row">
+                <dt>Domain</dt>
+                <dd id="domain">–</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Blocked attempts</dt>
+                <dd id="count">0</dd>
+            </div>
+        </dl>
+    </main>
+
+    <script type="module" src="blocked.js"></script>
+</body>
+
+</html>

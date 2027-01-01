@@ -1,4 +1,7 @@
 import browser from "webextension-polyfill";
+import { TimeWindow } from "./time";
+
+export type TimeWindows = Record<string, TimeWindow>;
 
 export async function getStats(): Promise<Stats> {
   let { stats } = await browser.storage.local.get("stats");
@@ -30,4 +33,18 @@ export async function getDomains() {
 
 export async function setDomains(config: string[]) {
   return browser.storage.local.set({ domains: config });
+}
+
+export async function getTimeWindows(): Promise<TimeWindows> {
+  let { timeWindows } = await browser.storage.local.get("timeWindows");
+
+  if (timeWindows === undefined) {
+    return {};
+  }
+
+  return timeWindows as TimeWindows;
+}
+
+export async function setTimeWindows(config: TimeWindows) {
+  return browser.storage.local.set({ timeWindows: config });
 }
