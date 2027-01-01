@@ -1,10 +1,23 @@
 import browser from "webextension-polyfill";
-import { getDomains, getStats, setDomains, setStats, Stats } from "./storage";
+import { buildBlockedUrl, BlockReason } from "./blockpage";
+import { findMatchingDomain } from "./domains";
+import {
+  getDomains,
+  getStats,
+  getTimeWindows,
+  setDomains,
+  setStats,
+  Stats,
+  TimeWindows,
+} from "./storage";
+import { isAllowedAt, TimeWindow } from "./time";
 
 let domains: string[];
+let timeWindows: TimeWindows;
 
 async function init() {
   domains = await getDomains();
+  timeWindows = await getTimeWindows();
 
   if (domains.length === 0) {
     domains = ["youtube.com"];
@@ -19,37 +32,46 @@ async function checkDomains(
   changeInfo: browser.Tabs.OnUpdatedChangeInfoType,
   tab: browser.Tabs.Tab,
 ) {
-  let currentDomain: string = "";
+  const currentDomain = findMatchingDomain(changeInfo.url!, domains);
 
-  for (const domain of domains) {
-    if (changeInfo.url!.includes(domain)) {
-      currentDomain = domain;
-      break;
-    }
-  }
-
-  if (currentDomain === "") {
+  if (currentDomain === null) {
     console.error("should not happen");
     return false;
+  }
+
+  let timeWindow = timeWindows[currentDomain];
+
+  if (timeWindow !== undefined && !isAllowedAt(timeWindow, new Date())) {
+    await blockTab(tabId, currentDomain, "time", timeWindow);
+    return true;
   }
 
   let tabs = await browser.tabs.query({ url: createFilter([currentDomain]) });
 
   if (tabs.length > 1) {
-    await browser.tabs.remove(tabId);
-
-    let closedTabs = await updateStats(currentDomain);
-
-    let notification: browser.Notifications.CreateNotificationOptions = {
-      type: "basic",
-      title: "OnlyTab did close a Tab",
-      message: `Domain: ${currentDomain} for the ${closedTabs} time`,
-    };
-
-    browser.notifications.create(notification);
+    await blockTab(tabId, currentDomain, "duplicate");
   }
 
   return true;
+}
+
+async function blockTab(
+  tabId: number,
+  domain: string,
+  reason: BlockReason,
+  timeWindow?: TimeWindow,
+) {
+  const count = await updateStats(domain);
+
+  const url = buildBlockedUrl(browser.runtime.getURL("dist/blocked.html"), {
+    domain,
+    reason,
+    count,
+    from: timeWindow?.from,
+    to: timeWindow?.to,
+  });
+
+  await browser.tabs.update(tabId, { url });
 }
 
 function createFilter(domains: string[]): string[] {
@@ -86,6 +108,10 @@ function storageUpdate(
 ) {
   if (areaName !== "local") {
     return;
+  }
+
+  if (changes["timeWindows"] !== undefined) {
+    timeWindows = changes["timeWindows"].newValue as TimeWindows;
   }
 
   if (changes["domains"] !== undefined) {

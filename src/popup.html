@@ -1,39 +1,173 @@
 <!doctype html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="utf-8" />
+    <title>OnlyTab</title>
     <style>
+        :root {
+            color-scheme: light;
+            --bg: #ffffff;
+            --fg: #18181b;
+            --muted: #71717a;
+            --card-bg: #fafafa;
+            --card-border: #e4e4e7;
+            --input-bg: #ffffff;
+            --input-border: #d4d4d8;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-fg: #ffffff;
+            --ring: rgba(79, 70, 229, 0.25);
+            --danger: #dc2626;
+            --icon-hover: #e9e9ee;
+            --icon-fill: #71717a;
+            --badge-bg: #eeeef2;
+            --badge-fg: #71717a;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                color-scheme: dark;
+                --bg: #18181b;
+                --fg: #e4e4e7;
+                --muted: #a1a1aa;
+                --card-bg: #232328;
+                --card-border: #3f3f46;
+                --input-bg: #1e1e22;
+                --input-border: #3f3f46;
+                --accent: #818cf8;
+                --accent-hover: #a5b4fc;
+                --accent-fg: #1e1b4b;
+                --ring: rgba(129, 140, 248, 0.35);
+                --danger: #f87171;
+                --icon-hover: #3f3f46;
+                --icon-fill: #a1a1aa;
+                --badge-bg: #33333a;
+                --badge-fg: #d4d4d8;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            min-width: 300px;
-            padding: 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            min-width: 360px;
+            margin: 0;
+            padding: 14px;
+            background: var(--bg);
+            color: var(--fg);
         }
 
         h1 {
-            font-size: 18px;
-            margin: 0 0 8px 0
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin: 0 0 2px 0;
         }
 
-        #blocked {
-            margin: 8px 0;
-            font-weight: 600
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0 0 14px 0;
         }
 
         ul {
             list-style: none;
             padding: 0;
-            margin: 8px 0 12px 0
+            margin: 0 0 14px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 320px;
+            overflow-y: auto;
+            scrollbar-width: thin;
         }
 
         li {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 8px;
-            border: 1px solid #eee;
-            border-radius: 4px;
-            margin-bottom: 6px
+            padding: 10px 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+        }
+
+        .domain-item {
+            display: block;
+        }
+
+        .domain-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .domain-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .blocked-count {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--badge-fg);
+            background: var(--badge-bg);
+            padding: 2px 8px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--card-border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .time-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: var(--fg);
+        }
+
+        .time-row input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .time-row input[type="time"] {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--fg);
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .time-row input[type="time"]:disabled {
+            opacity: 0.4;
+        }
+
+        .time-row .error {
+            margin-top: 0;
         }
 
         .icon-btn {
@@ -46,46 +180,95 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px
+            border-radius: 6px;
+            transition: background 0.15s ease;
         }
 
         .icon-btn:hover {
-            background: #f2f2f2
+            background: var(--icon-hover);
+        }
+
+        .icon-btn + .icon-btn {
+            margin-left: 4px;
         }
 
         .remove-svg {
             width: 16px;
             height: 16px;
-            fill: #555
+            fill: var(--icon-fill);
         }
 
-        button {
-            margin-left: 8px
+        .add-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
         }
 
         #input {
-            width: 70%
+            flex: 1;
+            min-width: 0;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--fg);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        #input::placeholder {
+            color: var(--muted);
+        }
+
+        #input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+
+        #add {
+            background: var(--accent);
+            color: var(--accent-fg);
+            border: none;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        #add:hover {
+            background: var(--accent-hover);
+        }
+
+        .icon-btn:focus-visible,
+        #add:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
         }
 
         .error {
-            color: #b00020;
+            color: var(--danger);
             font-size: 12px;
-            margin-top: 6px
+            margin-top: 6px;
         }
     </style>
 </head>
 
 <body>
-    <h1>OnlyTab — Tracked URLs</h1>
-    <div id="blocked">Blocked tabs: <span id="blockedCount">0</span></div>
+    <h1>OnlyTab</h1>
+    <p class="subtitle">Tracked domains</p>
 
     <ul id="urlList"></ul>
 
-    <div>
+    <div class="add-row">
         <input id="input" type="text" placeholder="https://example.com" />
         <button id="add">Add</button>
-        <div id="error" class="error" aria-live="polite"></div>
     </div>
+    <div id="error" class="error" aria-live="polite"></div>
 
     <script type="module" src="popup.js"></script>
 </body>
