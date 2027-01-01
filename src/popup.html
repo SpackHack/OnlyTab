@@ -1,9 +1,93 @@
 <!doctype html>
 <html>
-    <body>
-        <h1>Stats</h1>
-        <input id="input" type="text" />
+
+<head>
+    <meta charset="utf-8" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            min-width: 300px;
+            padding: 12px;
+        }
+
+        h1 {
+            font-size: 18px;
+            margin: 0 0 8px 0
+        }
+
+        #blocked {
+            margin: 8px 0;
+            font-weight: 600
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0 12px 0
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 8px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            margin-bottom: 6px
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px
+        }
+
+        .icon-btn:hover {
+            background: #f2f2f2
+        }
+
+        .remove-svg {
+            width: 16px;
+            height: 16px;
+            fill: #555
+        }
+
+        button {
+            margin-left: 8px
+        }
+
+        #input {
+            width: 70%
+        }
+
+        .error {
+            color: #b00020;
+            font-size: 12px;
+            margin-top: 6px
+        }
+    </style>
+</head>
+
+<body>
+    <h1>OnlyTab — Tracked URLs</h1>
+    <div id="blocked">Blocked tabs: <span id="blockedCount">0</span></div>
+
+    <ul id="urlList"></ul>
+
+    <div>
+        <input id="input" type="text" placeholder="https://example.com" />
         <button id="add">Add</button>
-        <script src="popup.js"></script>
-    </body>
+        <div id="error" class="error" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+</body>
+
 </html>
